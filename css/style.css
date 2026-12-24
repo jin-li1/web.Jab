@@ -1,0 +1,595 @@
+/* 设计变量：主色 + 辅助色 + 强调色，全站统一取用 */
+:root {
+    --primary: #9E2B2B;      /* 红旗渠红：主色，用于页头、按钮、主标题 */
+    --secondary: #3F5A54;    /* 太行青绿：辅助色，用于下拉菜单、小节标题 */
+    --accent: #D4A24C;       /* 秋叶黄：强调色，用于分隔符与高亮描边 */
+    --text: #2B2B2B;         /* 正文文字色 */
+    --text-light: #FFFFFF;   /* 深色背景上的浅色文字 */
+    --muted: #5A5A5A;        /* 次要说明文字色 */
+    --bg: #FFFFFF;           /* 页面主背景 */
+    --bg-soft: #F7F4EF;      /* 浅色区块背景，如卡片、侧栏、页脚 */
+    --border: #E4DED4;       /* 浅色边框 */
+}
+
+/* 全局重置：清除默认外边距与内边距，统一盒模型 */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+/* 页面主体：统一字体、字号、行高与配色，并用 flex 让页脚贴底 */
+body {
+    font-family: "Microsoft YaHei", sans-serif;
+    font-size: 16px;
+    line-height: 1.7;
+    color: var(--text);
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+/* 主内容区撑开剩余高度，把页脚推到底部 */
+main {
+    flex: 1 0 auto;
+}
+
+/* 全站统一容器与页边距：限制最大宽度并水平居中 */
+.nav-wrap,
+.banner,
+.card-box {
+    width: 1100px;
+    max-width: calc(100% - 40px);
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* 首页两列布局与浮动清理 */
+/* 清除容器内浮动，避免侧栏压住页脚 */
+.clearfix::after {
+    content: "";
+    display: block;
+    clear: both;
+}
+/* 两列外层容器：居中并留出底部间距 */
+.two-col {
+    width: 1100px;
+    max-width: calc(100% - 40px);
+    margin: 0 auto 30px;
+}
+/* 左列正文：左浮动，为右侧栏预留 290px */
+.two-col .main-col {
+    float: left;
+    width: calc(100% - 290px);
+}
+/* 右列侧栏：右浮动，固定 260px 宽 */
+.two-col .side-col {
+    float: right;
+    width: 260px;
+}
+/* 覆盖正文区的统一容器宽度，使其填满左列 */
+.two-col .content {
+    width: auto;
+    max-width: none;
+    margin: 0;
+}
+
+/* 页头与导航 */
+/* 页头：主色背景，作为下拉菜单的定位参照并置于上层 */
+header {
+    background: var(--primary);
+    color: var(--text-light);
+    position: relative;
+    z-index: 100;
+}
+/* 页头内容行：Logo 与面包屑两端对齐、垂直居中 */
+.nav-wrap {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+}
+/* 左上角 Logo：返回首页的文字标识 */
+#logo {
+    color: var(--text-light);
+    font-size: 22px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    text-decoration: none;
+}
+
+/* 面包屑导航 */
+/* 面包屑列表：横向排列，去掉项目符号 */
+.breadcrumb ol {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+}
+/* 面包屑栏目链接：深色背景上的浅色文字 */
+.breadcrumb a {
+    display: block;
+    padding: 6px 8px;
+    color: var(--text-light);
+    text-decoration: none;
+    border-radius: 4px;
+}
+/* 面包屑链接悬停/聚焦反馈：半透明白底 */
+.breadcrumb a:hover,
+.breadcrumb a:focus {
+    background: rgba(255, 255, 255, .15);
+}
+/* 面包屑分隔符：使用强调色 */
+.breadcrumb .separator {
+    color: var(--accent);
+}
+/* 当前所在栏目：加粗并用强调色下划线高亮 */
+.breadcrumb .current {
+    color: var(--text-light);
+    font-weight: bold;
+    padding: 6px 8px;
+    border-bottom: 2px solid var(--accent);
+}
+/* 每个面包屑栏目：作为二级下拉菜单的定位容器 */
+.crumb-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+/* 二级下拉菜单：默认隐藏，绝对定位在栏目下方，去掉列表圆点 */
+.crumb-sub {
+    list-style: none;
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    min-width: 160px;
+    padding: 6px 0;
+    background: var(--secondary);
+    border-radius: 6px;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, .15);
+    z-index: 10;
+}
+/* 悬停或键盘聚焦栏目时显示二级菜单 */
+.crumb-item:hover .crumb-sub,
+.crumb-item:focus-within .crumb-sub {
+    display: block;
+}
+/* 二级菜单项链接：整行可点、不换行 */
+.crumb-sub a {
+    display: block;
+    padding: 8px 14px;
+    color: var(--text-light);
+    text-decoration: none;
+    font-size: 14px;
+    white-space: nowrap;
+}
+/* 二级菜单项悬停/聚焦反馈：主色底 */
+.crumb-sub a:hover,
+.crumb-sub a:focus {
+    background: var(--primary);
+    text-decoration: none;
+}
+
+/* 横幅图 */
+/* 横幅外层：作为首页文字遮罩的定位参照 */
+.banner {
+    position: relative;
+    margin-top: 20px;
+}
+/* 横幅图片：按原比例完整显示并居中，限制最大高度 */
+.banner img {
+    display: block;
+    max-width: 100%;
+    max-height: 520px;
+    width: auto;
+    height: auto;
+    margin: 0 auto;
+    border-radius: 8px;
+}
+/* 首页英雄横幅：铺满容器并固定高度裁切 */
+.home .hero img {
+    width: 100%;
+    max-height: none;
+    height: 360px;
+    object-fit: cover;
+}
+/* 内容页横幅与正文之间留出间距 */
+.content .banner {
+    margin-bottom: 24px;
+}
+/* 首页横幅半透明深色遮罩：保证白色标题文字的对比度 */
+.hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 8px;
+    background: rgba(43, 43, 43, .38);
+}
+/* 首页横幅文字：绝对居中显示在遮罩之上 */
+.banner-text {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 90%;
+    text-align: center;
+    color: var(--text-light);
+    z-index: 1;
+}
+/* 首页主标题字号 */
+.banner-text h1 {
+    font-size: 42px;
+    margin-bottom: 8px;
+}
+/* 首页副标题字号 */
+.banner-text p {
+    font-size: 18px;
+    margin-bottom: 12px;
+}
+
+/* 全站统一按钮 */
+/* 按钮/按钮式链接：主色底白字，全站一套风格 */
+.btn {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 8px 18px;
+    background: var(--primary);
+    color: var(--text-light);
+    border: none;
+    border-radius: 6px;
+    font-size: 16px;
+    text-decoration: none;
+    cursor: pointer;
+}
+/* 按钮悬停/聚焦时略微压暗 */
+.btn:hover,
+.btn:focus {
+    filter: brightness(.92);
+}
+
+/* 首页卡片 */
+/* 卡片容器：横向并排，间距 30px */
+.card-box {
+    display: flex;
+    gap: 30px;
+    margin-top: 30px;
+    margin-bottom: 30px;
+}
+/* 单张卡片：等宽、浅色底、圆角 */
+.card {
+    flex: 1;
+    padding: 20px;
+    border-radius: 12px;
+    background: var(--bg-soft);
+}
+/* 红色重点卡片：主色底白字 */
+.card-red {
+    background: var(--primary);
+    color: var(--text-light);
+}
+/* 普通卡片：白底加浅边框 */
+.card-normal {
+    background: var(--bg);
+    border: 1px solid var(--border);
+}
+/* 卡片标题字号 */
+.card h2 {
+    font-size: 18px;
+    margin-bottom: 8px;
+}
+/* 卡片配图：铺满卡片宽度、固定高度裁切 */
+.card img {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    max-height: none;
+    height: 200px;
+    object-fit: cover;
+    margin: 10px 0 0;
+    border-radius: 6px;
+}
+/* 卡片说明文字 */
+.card p {
+    margin-top: 10px;
+    font-size: 16px;
+}
+
+/* 内容页 */
+/* 内容页大标题：主色，左侧强调色竖条 */
+.content h2 {
+    color: var(--primary);
+    font-size: 28px;
+    margin-bottom: 18px;
+    padding-left: 12px;
+    border-left: 4px solid var(--accent);
+}
+/* 各小节之间留出间距 */
+.content article {
+    margin-bottom: 24px;
+}
+/* 小节标题：辅助色 */
+.content h3 {
+    color: var(--secondary);
+    font-size: 18px;
+    margin: 12px 0 10px;
+}
+/* 正文段落与列表项：行高 1.8，段间留白 */
+.content p,
+.content li {
+    line-height: 1.8;
+    margin-bottom: 8px;
+}
+/* 正文无序列表缩进 */
+.content ul {
+    padding-left: 22px;
+}
+/* 正文图片：不超出容器并居中留白 */
+.content img {
+    max-width: 100%;
+    border-radius: 8px;
+    margin: 12px 0;
+}
+/* 正文中的文字链接：主色加下划线 */
+.content a:not(.btn) {
+    color: var(--primary);
+    text-decoration: underline;
+}
+/* 正文文字链接悬停：切换为辅助色 */
+.content a:not(.btn):hover {
+    color: var(--secondary);
+}
+/* 首页音频播放器尺寸 */
+.content audio {
+    width: 320px;
+    max-width: 100%;
+    margin-top: 8px;
+}
+/* 图片说明文字：次要色小字 */
+.img-caption {
+    color: var(--muted);
+    font-size: 14px;
+    margin-top: -12px;
+    margin-bottom: 20px;
+}
+
+/* 二级页面两栏布局 */
+/* 非首页主体：居中，正文与侧栏横向并排 */
+body:not(.home) main {
+    width: 1100px;
+    max-width: calc(100% - 40px);
+    margin: 0 auto;
+    display: flex;
+    align-items: flex-start;
+    gap: 30px;
+    padding: 30px 0;
+}
+/* 正文列：占据侧栏以外的剩余宽度 */
+body:not(.home) main > .content {
+    flex: 1;
+    min-width: 0;
+    width: auto;
+    max-width: none;
+    margin: 0;
+}
+/* 侧栏列：固定 260px，不伸缩 */
+body:not(.home) main > .side-col {
+    flex: 0 0 260px;
+    width: 260px;
+}
+
+/* 侧栏 */
+/* 侧栏外框：浅色底、浅边框、圆角 */
+.side-col {
+    background: var(--bg-soft);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+}
+/* 侧栏标题：辅助色 */
+.side-col h3 {
+    color: var(--secondary);
+    font-size: 18px;
+    margin-bottom: 10px;
+}
+/* 侧栏说明文字 */
+.side-col p {
+    font-size: 14px;
+    margin-bottom: 10px;
+}
+/* 侧栏列表去掉项目符号 */
+.side-col ul {
+    list-style: none;
+}
+/* 侧栏列表项间距 */
+.side-col li {
+    margin-bottom: 8px;
+}
+/* 侧栏链接：主色无下划线 */
+.side-col a {
+    color: var(--primary);
+    text-decoration: none;
+}
+/* 侧栏链接悬停/聚焦显示下划线 */
+.side-col a:hover,
+.side-col a:focus {
+    text-decoration: underline;
+}
+
+/* 上下篇导航 */
+/* 上下篇导航：顶部细分隔线，链接纵向排列 */
+.page-nav {
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+/* 画廊：ul + li，悬停放大 */
+/* 画廊列表：两列网格布局 */
+.gallery-list {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    margin-top: 12px;
+}
+/* 画廊单元：裁切溢出并圆角 */
+.gallery-list li {
+    overflow: hidden;
+    border-radius: 8px;
+    background: var(--bg-soft);
+}
+/* 画廊图片：铺满单元宽度，设置缩放过渡 */
+.gallery-list img {
+    width: 100%;
+    height: auto;
+    display: block;
+    transition: transform .3s ease;
+}
+/* 悬停画廊单元时图片轻微放大 */
+.gallery-list li:hover img {
+    transform: scale(1.05);
+}
+/* 画廊图注：居中置于图片下方 */
+.gallery-list .img-caption {
+    margin: 0;
+    padding: 8px 12px;
+    text-align: center;
+}
+
+/* 视频 */
+/* 每个视频条目下方留出间距 */
+.video-item {
+    margin-bottom: 24px;
+}
+/* 视频播放器：最大宽度 720px，圆角边框 */
+.content video {
+    width: 100%;
+    max-width: 720px;
+    display: block;
+    margin: 12px 0;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+}
+
+/* 数据表：仅用于数据展示 */
+/* 表格：占满宽度、合并边框 */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0;
+    font-size: 15px;
+}
+/* 表格标题：左对齐加粗 */
+caption {
+    text-align: left;
+    font-weight: bold;
+    color: var(--secondary);
+    margin-bottom: 8px;
+}
+/* 单元格边框与内边距 */
+th,
+td {
+    border: 1px solid var(--border);
+    padding: 8px 10px;
+    text-align: left;
+}
+/* 表头行：浅底主色字 */
+thead th {
+    background: var(--bg-soft);
+    color: var(--primary);
+}
+/* 表体行头：浅底辅助色字 */
+tbody th {
+    background: var(--bg-soft);
+    color: var(--secondary);
+}
+
+/* 表单 */
+/* 表单标签块级排列 */
+form label {
+    display: block;
+    margin-bottom: 10px;
+    font-size: 14px;
+}
+/* 输入框：占满宽度并带浅边框 */
+form input {
+    display: block;
+    width: 100%;
+    margin-top: 4px;
+    padding: 8px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 14px;
+}
+/* 表单提交按钮占满宽度 */
+form .btn {
+    width: 100%;
+}
+
+/* 页脚 */
+/* 页脚：浅色底、顶部分隔线、居中文字 */
+footer {
+    background: var(--bg-soft);
+    border-top: 1px solid var(--border);
+    text-align: center;
+    padding: 20px;
+    margin-top: 40px;
+    font-size: 14px;
+    color: var(--muted);
+}
+/* 页脚全站栏目导航与定位语之间留白 */
+.site-nav {
+    margin-bottom: 10px;
+}
+/* 页脚栏目链接：主色无下划线 */
+.site-nav a {
+    display: inline-block;
+    margin: 0 8px;
+    color: var(--primary);
+    text-decoration: none;
+}
+/* 页脚栏目链接悬停/聚焦显示下划线 */
+.site-nav a:hover,
+.site-nav a:focus {
+    text-decoration: underline;
+}
+
+/* 小屏幕适配：窄屏时改为纵向堆叠 */
+@media (max-width: 760px) {
+    /* 页头改为上下排列 */
+    .nav-wrap {
+        flex-direction: column;
+        gap: 8px;
+    }
+    /* 面包屑允许换行并居中 */
+    .breadcrumb ol {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+    /* 内容页大标题适当缩小 */
+    body:not(.home) .content h2 {
+        font-size: 24px;
+    }
+    /* 内容页两栏改为纵向堆叠 */
+    body:not(.home) main {
+        flex-direction: column;
+        padding: 20px 0;
+    }
+    /* 正文与侧栏占满整行 */
+    body:not(.home) main > .content,
+    body:not(.home) main > .side-col {
+        width: 100%;
+        flex: none;
+    }
+    /* 首页两列取消浮动并占满整行 */
+    .home .two-col .main-col,
+    .home .two-col .side-col {
+        float: none;
+        width: 100%;
+    }
+}
